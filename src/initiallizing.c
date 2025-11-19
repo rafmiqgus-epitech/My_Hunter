@@ -1,0 +1,99 @@
+/*
+** EPITECH PROJECT, 2025
+** initiallizing.c
+** File description:
+** functions necessary to initiallize game's structures
+*/
+
+#include <SFML/Config.h>
+#include <SFML/Graphics.h>
+#include <SFML/Graphics/RenderWindow.h>
+#include <SFML/Graphics/Types.h>
+#include <SFML/System/Vector2.h>
+#include <SFML/Window.h>
+#include <stddef.h>
+#include "../include/my_hunter.h"
+
+sfRenderWindow *init_game_window(void)
+{
+    sfVideoMode mode = {WINDOW_W, WINDOW_H, 32};
+    sfUint32 style = { sfClose | sfTitlebar };
+    sfRenderWindow *window = sfRenderWindow_create(mode, WINDOW_TITLE, style, NULL);
+
+    if (window != NULL)
+        sfRenderWindow_setFramerateLimit(window, FPS_LIMIT);
+    return window;
+}
+
+static bool init_assets(assets_t *assets)
+{
+    assets->duck_texture = NULL;
+    assets->duck_texture = sfTexture_createFromFile("assets/textures/duck.png", NULL);
+    if (assets->duck_texture == NULL)
+        return false;
+    for (int i = 0; i < DUCK_FRAMES; i++) {
+        assets->duck_frames[i] =
+            (sfIntRect){i * SPRITE_W, 0, SPRITE_W, SPRITE_H};
+    }
+    return true;
+}
+
+bool init_game(game_t *game)
+{
+    duck_t empty = {0};
+
+    if (game == NULL)
+        return false;
+    game->window = init_game_window();
+    game->clock = sfClock_create();
+    game->fps = 0;
+    game->running = (game->window != NULL && game->clock != NULL);
+    if (!game->running) {
+        cleanup_game(game);
+        return false;
+    }
+    if (!init_assets(&game->assets)) {
+        cleanup_game(game);
+        return false;
+    }
+    for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++)
+        game->ducks[i] = empty;
+    return game->running;
+}
+
+void cleanup_game(game_t *game)
+{
+    if (game == NULL)
+        return;
+    for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
+        if (game->ducks[i].sprite != NULL) {
+            sfSprite_destroy(game->ducks[i].sprite);
+            game->ducks[i].sprite = NULL;
+        }
+    }
+    if (game->assets.duck_texture != NULL)
+        sfTexture_destroy(game->assets.duck_texture);
+    if (game->clock != NULL)
+        sfClock_destroy(game->clock);
+    if (game->window != NULL)
+        sfRenderWindow_destroy(game->window);
+}
+
+bool init_duck(game_t *game, duck_t *duck, sfVector2f position, int start_frame)
+{
+    if (game == NULL || duck == NULL)
+        return false;
+    duck->sprite = sfSprite_create();
+    if (duck->sprite == NULL)
+        return false;
+    sfSprite_setTexture(duck->sprite, game->assets.duck_texture, sfTrue);
+    sfSprite_setScale(duck->sprite, (sfVector2f){1.0f, 1.0f});
+    duck->current_frame = start_frame;
+    duck->alive = true;
+    duck->position = position;
+    duck->velocity = (sfVector2f){0.0f, 0.0f};
+    sfSprite_setTextureRect(
+        duck->sprite, game->assets.duck_frames[duck->current_frame]);
+    sfSprite_setPosition(duck->sprite, duck->position);
+    return true;
+}

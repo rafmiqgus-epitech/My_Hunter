@@ -1,0 +1,66 @@
+/*
+** EPITECH PROJECT, 2025
+** my_hunter.h
+** File description:
+** main header file for the my_hunter project
+*/
+
+#ifndef MY_HUNTER_H_
+    #define MY_HUNTER_H_
+    #define WINDOW_W 800
+    #define WINDOW_H 600
+    #define WINDOW_TITLE "My Hunter"
+    #define FPS_LIMIT 60
+    #define SPRITE_W 110
+    #define SPRITE_H 110
+    #define DUCK_FRAMES 3
+    #define DUCK_QUANTITY_LIMIT 4
+
+#include <SFML/Graphics.h>
+#include <stdbool.h>
+
+typedef struct assets {
+    sfTexture *duck_texture;
+    sfIntRect duck_frames[DUCK_FRAMES];
+} assets_t;
+
+typedef struct duck {
+    sfSprite *sprite;
+    sfVector2f position;
+    sfVector2f velocity;
+    int current_frame;
+    bool alive;
+} duck_t;
+
+typedef struct game {
+    sfRenderWindow *window;
+    sfClock *clock;
+    sfEvent event;
+    bool running;
+    float fps;
+    assets_t assets;
+    duck_t ducks[DUCK_QUANTITY_LIMIT];
+} game_t;
+
+typedef enum duck_spawn_status {
+    DUCK_SPAWN_OK,
+    DUCK_SPAWN_NO_SLOT,
+    DUCK_SPAWN_ERROR
+} duck_spawn_status_t;
+
+typedef struct duck_spawn_result {
+    duck_spawn_status_t status;
+    union {
+        int slot_index;
+        char *err_msg;
+    } info;
+} duck_spawn_result_t;
+
+sfRenderWindow *init_game_window(void);
+bool init_game(game_t *game);
+bool game_loop(game_t *game);
+bool game_update(game_t *game);
+void cleanup_game(game_t *game);
+bool init_duck(game_t *game, duck_t *duck, sfVector2f position, int start_frame);
+
+#endif
