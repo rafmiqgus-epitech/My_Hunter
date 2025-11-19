@@ -17,9 +17,11 @@ static int find_free_duck_slot(game_t *game)
     return -1;
 }
 
-duck_spawn_result_t spawn_duck(game_t *game, sfVector2f position, int start_frame)
+duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
+    int start_frame)
 {
-    duck_spawn_result_t result = { .status = DUCK_SPAWN_OK, .info.slot_index = 0};
+    duck_spawn_result_t result = { .status = DUCK_SPAWN_OK,
+        .info.slot_index = 0};
     int free_slot = find_free_duck_slot(game);
 
     if (free_slot == -1) {
@@ -34,4 +36,15 @@ duck_spawn_result_t spawn_duck(game_t *game, sfVector2f position, int start_fram
     }
     result.info.slot_index = free_slot;
     return result;
+}
+
+void sprite_update(game_t *game)
+{
+    duck_t *duck;
+
+    for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
+        duck = &game->ducks[i];
+        if (duck->alive && duck->sprite != NULL)
+            sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
+    }
 }

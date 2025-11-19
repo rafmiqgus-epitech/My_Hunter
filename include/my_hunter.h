@@ -7,8 +7,10 @@
 
 #ifndef MY_HUNTER_H_
     #define MY_HUNTER_H_
-    #define WINDOW_W 800
-    #define WINDOW_H 600
+    #define WINDOW_W 1920
+    #define WINDOW_H 1080
+    #define BACKGROUND_W 384
+    #define BACKGROUND_H 216
     #define WINDOW_TITLE "My Hunter"
     #define FPS_LIMIT 60
     #define SPRITE_W 110
@@ -16,12 +18,13 @@
     #define DUCK_FRAMES 3
     #define DUCK_QUANTITY_LIMIT 4
 
-#include <SFML/Graphics.h>
-#include <stdbool.h>
+    #include <SFML/Graphics.h>
+    #include <stdbool.h>
 
 typedef struct assets {
     sfTexture *duck_texture;
     sfIntRect duck_frames[DUCK_FRAMES];
+    sfTexture *background_texture;
 } assets_t;
 
 typedef struct duck {
@@ -59,8 +62,11 @@ typedef struct duck_spawn_result {
 sfRenderWindow *init_game_window(void);
 bool init_game(game_t *game);
 bool game_loop(game_t *game);
-bool game_update(game_t *game);
+void sprite_update(game_t *game);
 void cleanup_game(game_t *game);
-bool init_duck(game_t *game, duck_t *duck, sfVector2f position, int start_frame);
+bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
+    int start_frame);
+duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
+    int start_frame);
 
 #endif

@@ -1,0 +1,63 @@
+/*
+** EPITECH PROJECT, 2025
+** game_loop.c
+** File description:
+** main game loop
+*/
+
+#include <SFML/Graphics/RenderWindow.h>
+#include <SFML/Graphics/Sprite.h>
+#include <SFML/Graphics/Types.h>
+#include <stdbool.h>
+#include <SFML/System/Vector2.h>
+#include "../include/my_hunter.h"
+
+static void handle_window_events(game_t *game)
+{
+    while (sfRenderWindow_pollEvent(game->window, &game->event)) {
+        if (game->event.type == sfEvtClosed ||
+            (game->event.type == sfEvtKeyPressed &&
+                game->event.key.code == sfKeyEscape))
+            game->running = false;
+    }
+}
+
+static bool initial_duck(game_t *game)
+{
+    sfVector2f spawn_position = {0.0f, 0.0f};
+    duck_spawn_result_t spawn = spawn_duck(game, &spawn_position, 0);
+
+    if (spawn.status == DUCK_SPAWN_ERROR)
+        return false;
+    return true;
+}
+
+static bool game_update(game_t *game, sfSprite *bg_sprite)
+{
+    sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
+    sprite_update(game);
+    return true;
+}
+
+bool game_loop(game_t *game)
+{
+    sfSprite *bg_sprite = sfSprite_create();
+
+    sfSprite_setTexture(bg_sprite, game->assets.background_texture, sfTrue);
+    sfSprite_setScale(bg_sprite, (sfVector2f){5.f, 5.f});
+    if (game == NULL)
+        return false;
+    if (!initial_duck(game))
+        return false;
+    while (game->running) {
+        handle_window_events(game);
+        sfRenderWindow_clear(game->window, sfBlack);
+        if (!game_update(game, bg_sprite)) {
+            game->running = false;
+            return false;
+        }
+        sfRenderWindow_display(game->window);
+    }
+    sfSprite_destroy(bg_sprite);
+    return true;
+}

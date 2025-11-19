@@ -8,9 +8,11 @@
 #include <SFML/Config.h>
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/RenderWindow.h>
+#include <SFML/Graphics/Texture.h>
 #include <SFML/Graphics/Types.h>
 #include <SFML/System/Vector2.h>
 #include <SFML/Window.h>
+#include <SFML/Window/Window.h>
 #include <stddef.h>
 #include "../include/my_hunter.h"
 
@@ -18,8 +20,11 @@ sfRenderWindow *init_game_window(void)
 {
     sfVideoMode mode = {WINDOW_W, WINDOW_H, 32};
     sfUint32 style = { sfClose | sfTitlebar };
-    sfRenderWindow *window = sfRenderWindow_create(mode, WINDOW_TITLE, style, NULL);
+    sfContextSettings settings = {0};
+    sfRenderWindow *window;
 
+    settings.sRgbCapable = sfTrue;
+    window = sfRenderWindow_create(mode, WINDOW_TITLE, style, &settings);
     if (window != NULL)
         sfRenderWindow_setFramerateLimit(window, FPS_LIMIT);
     return window;
@@ -28,9 +33,17 @@ sfRenderWindow *init_game_window(void)
 static bool init_assets(assets_t *assets)
 {
     assets->duck_texture = NULL;
-    assets->duck_texture = sfTexture_createFromFile("assets/textures/duck.png", NULL);
-    if (assets->duck_texture == NULL)
+    assets->duck_texture = sfTexture_createFromFile("assets/textures/duck.png",
+        NULL);
+    assets->background_texture = sfTexture_createFromFile(
+        "assets/background2.png", NULL);
+    if (assets->duck_texture == NULL || assets->background_texture == NULL) {
+        if (assets->duck_texture)
+            sfTexture_destroy(assets->duck_texture);
+        if (assets->background_texture)
+            sfTexture_destroy(assets->background_texture);
         return false;
+    }
     for (int i = 0; i < DUCK_FRAMES; i++) {
         assets->duck_frames[i] =
             (sfIntRect){i * SPRITE_W, 0, SPRITE_W, SPRITE_H};
@@ -79,7 +92,8 @@ void cleanup_game(game_t *game)
         sfRenderWindow_destroy(game->window);
 }
 
-bool init_duck(game_t *game, duck_t *duck, sfVector2f position, int start_frame)
+bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
+    int start_frame)
 {
     if (game == NULL || duck == NULL)
         return false;
@@ -90,7 +104,7 @@ bool init_duck(game_t *game, duck_t *duck, sfVector2f position, int start_frame)
     sfSprite_setScale(duck->sprite, (sfVector2f){1.0f, 1.0f});
     duck->current_frame = start_frame;
     duck->alive = true;
-    duck->position = position;
+    duck->position = *position;
     duck->velocity = (sfVector2f){0.0f, 0.0f};
     sfSprite_setTextureRect(
         duck->sprite, game->assets.duck_frames[duck->current_frame]);

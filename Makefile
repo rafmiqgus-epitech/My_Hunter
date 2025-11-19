@@ -6,7 +6,9 @@ TEST_FLAGS = -lcriterion --coverage -o unit_tests
 
 SRCS_DIR := src
 SRCS := main.c \
-        $(SRCS_DIR)/initiallizing.c
+        $(SRCS_DIR)/initiallizing.c \
+		$(SRCS_DIR)/sprites.c \
+		$(SRCS_DIR)/game.c \
 
 OBJS_DIR := obj
 OBJS := $(SRCS:%.c=$(OBJS_DIR)/%.o)
