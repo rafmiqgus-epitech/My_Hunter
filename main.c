@@ -9,16 +9,52 @@
 #include <SFML/Window.h>
 #include <SFML/Audio.h>
 #include "include/my_hunter.h"
+#include "include/my.h"
+#include <stdio.h>
+#include <stdbool.h>
 
-int main(void)
+bool print_banner(void)
+{
+    char buf[4096];
+    FILE *file = fopen("assets/game_description.txt", "r");
+    size_t nread;
+
+    if (!file)
+        return false;
+    nread = fread(buf, 1, sizeof(buf), file);
+    while (nread > 0) {
+        if (fwrite(buf, 1, nread, stdout) != nread) {
+            fclose(file);
+            return false;
+        }
+        nread = fread(buf, 1, sizeof(buf), file);
+    }
+    fclose(file);
+    return true;
+}
+
+int main(int argc, char **argv)
 {
     game_t game = {0};
     bool exit_code;
 
+    if (argc > 2) {
+        print_error("You must provide maximum 1 argument. Exiting...");
+        return 84;
+    }
+    if ((argc == 2 && my_strcmp(argv[1], "-h") != 0)) {
+        print_error("Please provide a valid argument [ -h ]. Exiting...");
+        return 84;
+    }
+    if ((argc == 2 && my_strcmp(argv[1], "-h") == 0)) {
+        if (!print_banner())
+            return 84;
+        return 0;
+    }
     if (!init_game(&game))
         return 84;
     exit_code = game_loop(&game);
     cleanup_game(&game);
     if (!exit_code)
-    return exit_code == 0 ? 0 : 84;
+        return exit_code == 0 ? 0 : 84;
 }

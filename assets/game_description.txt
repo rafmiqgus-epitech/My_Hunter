@@ -1,0 +1,75 @@
+ 
+
+ ██████   ██████ █████ █████    █████   █████ █████  █████ ██████   █████ ███████████ ██████████ ███████████  
+▒▒██████ ██████ ▒▒███ ▒▒███    ▒▒███   ▒▒███ ▒▒███  ▒▒███ ▒▒██████ ▒▒███ ▒█▒▒▒███▒▒▒█▒▒███▒▒▒▒▒█▒▒███▒▒▒▒▒███ 
+ ▒███▒█████▒███  ▒▒███ ███      ▒███    ▒███  ▒███   ▒███  ▒███▒███ ▒███ ▒   ▒███  ▒  ▒███  █ ▒  ▒███    ▒███ 
+ ▒███▒▒███ ▒███   ▒▒█████       ▒███████████  ▒███   ▒███  ▒███▒▒███▒███     ▒███     ▒██████    ▒██████████  
+ ▒███ ▒▒▒  ▒███    ▒▒███        ▒███▒▒▒▒▒███  ▒███   ▒███  ▒███ ▒▒██████     ▒███     ▒███▒▒█    ▒███▒▒▒▒▒███ 
+ ▒███      ▒███     ▒███        ▒███    ▒███  ▒███   ▒███  ▒███  ▒▒█████     ▒███     ▒███ ▒   █ ▒███    ▒███ 
+ █████     █████    █████       █████   █████ ▒▒████████   █████  ▒▒█████    █████    ██████████ █████   █████
+▒▒▒▒▒     ▒▒▒▒▒    ▒▒▒▒▒       ▒▒▒▒▒   ▒▒▒▒▒   ▒▒▒▒▒▒▒▒   ▒▒▒▒▒    ▒▒▒▒▒    ▒▒▒▒▒    ▒▒▒▒▒▒▒▒▒▒ ▒▒▒▒▒   ▒▒▒▒▒ 
+                                                                                                              
+
+================================================================================
+                           GAME DESCRIPTION
+================================================================================
+
+MY HUNTER is a classic arcade-style shooting game inspired by the legendary
+Duck Hunt. Test your reflexes and accuracy as ducks fly across the screen!
+
+In this fast-paced hunting game, your objective is simple: shoot the ducks
+before they escape! Ducks will spawn and move across the screen, and you must
+click on them to shoot them down. Each successful hit scores points, while
+missed ducks will fly away, reducing your chances of achieving a high score.
+
+The game features:
+  • Multiple animated ducks with 3 animation frames
+  • Up to 4 ducks can appear on screen simultaneously
+  • Smooth animations running at 60 FPS
+  • Classic arcade gameplay in a 1920x1080 window
+  • Simple and intuitive mouse-based controls
+
+================================================================================
+                          AVAILABLE USER INPUTS
+================================================================================
+
+MOUSE CONTROLS:
+  • LEFT CLICK         Click on ducks to shoot them down
+
+KEYBOARD CONTROLS:
+  • ESC                Exit the game and return to desktop
+
+WINDOW CONTROLS:
+  • CLOSE BUTTON       Click the window's close button to quit
+
+================================================================================
+                            HOW TO PLAY
+================================================================================
+
+1. Launch the game by running: ./my_hunter
+
+2. Ducks will begin spawning on the screen with animated sprites
+
+3. Move your mouse cursor over a duck and LEFT CLICK to shoot it
+
+4. Hit as many ducks as you can before they escape off-screen
+
+5. Press ESC at any time to exit the game
+
+================================================================================
+                         COMMAND LINE OPTIONS
+================================================================================
+
+Usage: ./my_hunter [-h]
+
+OPTIONS:
+  -h                   Display help information and exit
+
+================================================================================
+
+                    Good luck, and happy hunting!
+
+================================================================================
+
+
+
