@@ -45,6 +45,7 @@ typedef struct game {
     float fps;
     assets_t assets;
     duck_t ducks[DUCK_QUANTITY_LIMIT];
+    float spawn_timer;
 } game_t;
 
 typedef enum duck_spawn_status {

@@ -46,4 +46,3 @@ fclean: clean
 	rm -rf $(TEST_DIR)/unit_tests*
 
 re: clean all
-	$(MAKE) re -C $(LIB_SUB_DIR)

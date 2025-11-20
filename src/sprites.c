@@ -55,8 +55,9 @@ static bool out_of_bounds(duck_t *duck)
 {
     float x = duck->position.x;
     float y = duck->position.y;
+
     return ((x > WINDOW_W || x < 0 - (SPRITE_W * SPRITE_SCALE)) ||
-            (y > WINDOW_H || y < 0));
+        (y > WINDOW_H || y < 0));
 }
 
 static void duck_update(game_t *game, duck_t *duck, float delta)
@@ -67,6 +68,7 @@ static void duck_update(game_t *game, duck_t *duck, float delta)
         duck->alive = false;
         sfSprite_destroy(duck->sprite);
         duck->sprite = NULL;
+        return;
     }
     duck->anim_timer += delta;
     if (duck->anim_timer >= animation_interval) {

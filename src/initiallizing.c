@@ -65,6 +65,7 @@ bool init_game(game_t *game)
     game->clock = sfClock_create();
     game->fps = 0;
     game->running = (game->window != NULL && game->clock != NULL);
+    game->spawn_timer = 0;
     if (!game->running) {
         cleanup_game(game);
         return false;
@@ -106,7 +107,6 @@ static sfVector2f get_rand_position(void)
 
     if (max_y > 0.0f)
         y = ((float)rand() / (float)RAND_MAX) * max_y;
-    printf("x : %f, y : %f", -duck_w, y);
     return (sfVector2f){-duck_w, y};
 }
 

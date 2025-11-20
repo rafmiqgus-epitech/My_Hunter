@@ -40,7 +40,12 @@ static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
 
     *dt = sfClock_restart(game->clock);
     delta = dt->microseconds / 1000000.0f;
+    game->spawn_timer += delta;
     sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
+    if (game->spawn_timer >= 2.0f) {
+        game->spawn_timer -= 2.0f;
+        spawn_duck(game, rand_int(0, DUCK_FRAMES));
+    }
     sprites_update(game, delta);
     return true;
 }
