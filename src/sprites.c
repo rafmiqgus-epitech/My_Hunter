@@ -6,6 +6,7 @@
 */
 
 #include "../include/my_hunter.h"
+#include <SFML/Graphics/Sprite.h>
 #include <SFML/System/Vector2.h>
 
 static int find_free_duck_slot(game_t *game)
@@ -20,7 +21,7 @@ static int find_free_duck_slot(game_t *game)
 duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
     int start_frame)
 {
-    duck_spawn_result_t result = { .status = DUCK_SPAWN_OK,
+    duck_spawn_result_t result = {.status = DUCK_SPAWN_OK,
         .info.slot_index = 0};
     int free_slot = find_free_duck_slot(game);
 
@@ -38,13 +39,42 @@ duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
     return result;
 }
 
-void sprite_update(game_t *game)
+static void animate_frame(duck_t *duck)
+{
+    sfIntRect rect;
+
+    duck->current_frame = (duck->current_frame < DUCK_FRAMES - 1) ?
+        duck->current_frame + 1 : 0;
+    rect.left = duck->current_frame * SPRITE_W;
+    rect.top = 0;
+    rect.width = SPRITE_W;
+    rect.height = SPRITE_H;
+    sfSprite_setTextureRect(duck->sprite, rect);
+}
+
+void duck_update(game_t *game, duck_t *duck, float delta)
+{
+    duck->anim_timer += delta;
+    if (duck->anim_timer >= 0.08f) {
+        duck->anim_timer -= 0.08f;
+        animate_frame(duck);
+    }
+    sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
+}
+
+void sprite_update(game_t *game, float delta)
 {
     duck_t *duck;
 
     for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
         duck = &game->ducks[i];
         if (duck->alive && duck->sprite != NULL)
-            sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
+            duck_update(game, duck, delta);
     }
+}
+
+void init_bg_sprite(sfSprite *bg_sprite, sfTexture *bg_texture)
+{
+    sfSprite_setTexture(bg_sprite, bg_texture, sfTrue);
+    sfSprite_setScale(bg_sprite, (sfVector2f) {5.f, 5.f});
 }

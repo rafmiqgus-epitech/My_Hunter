@@ -13,9 +13,9 @@
     #define BACKGROUND_H 216
     #define WINDOW_TITLE "My Hunter"
     #define FPS_LIMIT 60
-    #define SPRITE_W 110
-    #define SPRITE_H 110
-    #define DUCK_FRAMES 3
+    #define SPRITE_W 64
+    #define SPRITE_H 64
+    #define DUCK_FRAMES 8
     #define DUCK_QUANTITY_LIMIT 4
 
     #include <SFML/Graphics.h>
@@ -68,5 +68,6 @@ bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
     int start_frame);
 duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
     int start_frame);
+void init_bg_sprite(sfSprite *bg_sprite, sfTexture *bg_texture);
 
 #endif

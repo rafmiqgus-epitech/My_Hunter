@@ -8,6 +8,7 @@
 #include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
+#include <SFML/System/Clock.h>
 #include <stdbool.h>
 #include <SFML/System/Vector2.h>
 #include "../include/my_hunter.h"
@@ -32,19 +33,23 @@ static bool initial_duck(game_t *game)
     return true;
 }
 
-static bool game_update(game_t *game, sfSprite *bg_sprite)
+static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
 {
+    float delta;
+
+    *dt = sfClock_restart(game->clock);
+    delta = dt->microseconds / 1000000.0f;
+    sprite_update(game, delta);
     sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
-    sprite_update(game);
     return true;
 }
 
 bool game_loop(game_t *game)
 {
     sfSprite *bg_sprite = sfSprite_create();
+    sfTime dt;
 
-    sfSprite_setTexture(bg_sprite, game->assets.background_texture, sfTrue);
-    sfSprite_setScale(bg_sprite, (sfVector2f){5.f, 5.f});
+    init_bg_sprite(bg_sprite, game->assets.background_texture);
     if (game == NULL)
         return false;
     if (!initial_duck(game))
@@ -52,7 +57,7 @@ bool game_loop(game_t *game)
     while (game->running) {
         handle_window_events(game);
         sfRenderWindow_clear(game->window, sfBlack);
-        if (!game_update(game, bg_sprite)) {
+        if (!game_update(game, &dt, bg_sprite)) {
             game->running = false;
             return false;
         }
