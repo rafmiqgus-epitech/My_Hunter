@@ -15,6 +15,9 @@
 #include <SFML/Window/Window.h>
 #include <stddef.h>
 #include "../include/my_hunter.h"
+#include <stdlib.h>
+#include <time.h>
+#include <stdio.h>
 
 sfRenderWindow *init_game_window(void)
 {
@@ -57,6 +60,7 @@ bool init_game(game_t *game)
 
     if (game == NULL)
         return false;
+    srand((unsigned)time(NULL));
     game->window = init_game_window();
     game->clock = sfClock_create();
     game->fps = 0;
@@ -92,8 +96,21 @@ void cleanup_game(game_t *game)
         sfRenderWindow_destroy(game->window);
 }
 
-bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
-    int start_frame)
+static sfVector2f get_rand_position(void)
+{
+    const float scale = SPRITE_SCALE;
+    const float duck_w = SPRITE_W * scale;
+    const float duck_h = SPRITE_H * scale;
+    float max_y = WINDOW_H - duck_h;
+    float y = 0.0f;
+
+    if (max_y > 0.0f)
+        y = ((float)rand() / (float)RAND_MAX) * max_y;
+    printf("x : %f, y : %f", -duck_w, y);
+    return (sfVector2f){-duck_w, y};
+}
+
+bool init_duck(game_t *game, duck_t *duck, int start_frame)
 {
     if (game == NULL || duck == NULL)
         return false;
@@ -101,12 +118,11 @@ bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
     if (duck->sprite == NULL)
         return false;
     sfSprite_setTexture(duck->sprite, game->assets.duck_texture, sfTrue);
-    sfSprite_setScale(duck->sprite, (sfVector2f){2.0f, 2.0f});
     sfSprite_setScale(duck->sprite, (sfVector2f){SPRITE_SCALE, SPRITE_SCALE});
     duck->current_frame = start_frame;
     duck->alive = true;
-    duck->position = *position;
-    duck->velocity = (sfVector2f){20.0f, 0.0f};
+    duck->position = get_rand_position();
+    duck->velocity = (sfVector2f){200.0f, 0.0f};
     duck->anim_timer = 0.0f;
     sfSprite_setTextureRect(
         duck->sprite, game->assets.duck_frames[duck->current_frame]);

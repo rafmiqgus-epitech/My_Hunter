@@ -76,6 +76,7 @@ SRCS = $(SRC_DIR)/concat_params.c \
 	$(SRC_DIR)/put_llnbr.c \
 	$(SRC_DIR)/type_handling.c \
 	$(SRC_DIR)/file_to_mem.c \
+	$(SRC_DIR)/random_utils.c
 	# $(SRC_DIR)/my_printf/my_printf.c \
 	# $(SRC_DIR)/my_printf/length/length_handlers.c \
 	# $(SRC_DIR)/my_printf/length/length_handlers.c \

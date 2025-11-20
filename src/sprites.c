@@ -12,14 +12,13 @@
 static int find_free_duck_slot(game_t *game)
 {
     for (int i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
-        if (!game->ducks[i].alive)
+        if (game->ducks[i].sprite == NULL)
             return i;
     }
     return -1;
 }
 
-duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
-    int start_frame)
+duck_spawn_result_t spawn_duck(game_t *game, int start_frame)
 {
     duck_spawn_result_t result = {.status = DUCK_SPAWN_OK,
         .info.slot_index = 0};
@@ -30,7 +29,7 @@ duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
         result.info.slot_index = -1;
         return result;
     }
-    if (!init_duck(game, &game->ducks[free_slot], position, start_frame)) {
+    if (!init_duck(game, &game->ducks[free_slot], start_frame)) {
         result.status = DUCK_SPAWN_ERROR;
         result.info.err_msg = "Sprite allocation failed";
         return result;
@@ -52,21 +51,34 @@ static void animate_frame(duck_t *duck)
     sfSprite_setTextureRect(duck->sprite, rect);
 }
 
-void duck_update(game_t *game, duck_t *duck, float delta)
+static bool out_of_bounds(duck_t *duck)
 {
+    float x = duck->position.x;
+    float y = duck->position.y;
+    return ((x > WINDOW_W || x < 0 - (SPRITE_W * SPRITE_SCALE)) ||
+            (y > WINDOW_H || y < 0));
+}
+
 static void duck_update(game_t *game, duck_t *duck, float delta)
 {
     float animation_interval = 0.08f;
 
+    if (!duck->alive || out_of_bounds(duck)) {
+        duck->alive = false;
+        sfSprite_destroy(duck->sprite);
+        duck->sprite = NULL;
+    }
     duck->anim_timer += delta;
     if (duck->anim_timer >= animation_interval) {
         duck->anim_timer -= animation_interval;
         animate_frame(duck);
     }
+    duck->position.x += duck->velocity.x * delta;
+    duck->position.y += duck->velocity.y * delta;
+    sfSprite_setPosition(duck->sprite, duck->position);
     sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
 }
 
-void sprite_update(game_t *game, float delta)
 void sprites_update(game_t *game, float delta)
 {
     duck_t *duck;

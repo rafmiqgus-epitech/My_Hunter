@@ -12,6 +12,8 @@
 #include <stdbool.h>
 #include <SFML/System/Vector2.h>
 #include "../include/my_hunter.h"
+#include "../include/my.h"
+#include <stdio.h>
 
 static void handle_window_events(game_t *game)
 {
@@ -25,8 +27,7 @@ static void handle_window_events(game_t *game)
 
 static bool initial_duck(game_t *game)
 {
-    sfVector2f spawn_position = {0.0f, 0.0f};
-    duck_spawn_result_t spawn = spawn_duck(game, &spawn_position, 0);
+    duck_spawn_result_t spawn = spawn_duck(game, 0);
 
     if (spawn.status == DUCK_SPAWN_ERROR)
         return false;
@@ -39,7 +40,6 @@ static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
 
     *dt = sfClock_restart(game->clock);
     delta = dt->microseconds / 1000000.0f;
-    sprite_update(game, delta);
     sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
     sprites_update(game, delta);
     return true;

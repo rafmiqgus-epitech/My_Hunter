@@ -66,10 +66,8 @@ bool init_game(game_t *game);
 bool game_loop(game_t *game);
 void sprites_update(game_t *game, float delta);
 void cleanup_game(game_t *game);
-bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
-    int start_frame);
-duck_spawn_result_t spawn_duck(game_t *game, sfVector2f *position,
-    int start_frame);
+bool init_duck(game_t *game, duck_t *duck, int start_frame);
+duck_spawn_result_t spawn_duck(game_t *game, int start_frame);
 void init_bg_sprite(sfSprite *bg_sprite, sfTexture *bg_texture);
 
 #endif

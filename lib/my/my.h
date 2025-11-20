@@ -96,5 +96,6 @@ bool is_int_str(const char *str);
 bool is_int_char(char c);
 int str_to_int(const char *str);
 char *load_file_in_mem(char const *filepath);
+int rand_int(int min, int max);
 
 #endif
