@@ -54,15 +54,20 @@ static void animate_frame(duck_t *duck)
 
 void duck_update(game_t *game, duck_t *duck, float delta)
 {
+static void duck_update(game_t *game, duck_t *duck, float delta)
+{
+    float animation_interval = 0.08f;
+
     duck->anim_timer += delta;
-    if (duck->anim_timer >= 0.08f) {
-        duck->anim_timer -= 0.08f;
+    if (duck->anim_timer >= animation_interval) {
+        duck->anim_timer -= animation_interval;
         animate_frame(duck);
     }
     sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
 }
 
 void sprite_update(game_t *game, float delta)
+void sprites_update(game_t *game, float delta)
 {
     duck_t *duck;
 

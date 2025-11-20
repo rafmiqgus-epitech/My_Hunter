@@ -17,6 +17,7 @@
     #define SPRITE_H 64
     #define DUCK_FRAMES 8
     #define DUCK_QUANTITY_LIMIT 4
+    #define SPRITE_SCALE 2.0f
 
     #include <SFML/Graphics.h>
     #include <stdbool.h>
@@ -32,6 +33,7 @@ typedef struct duck {
     sfVector2f position;
     sfVector2f velocity;
     int current_frame;
+    float anim_timer;
     bool alive;
 } duck_t;
 
@@ -62,7 +64,7 @@ typedef struct duck_spawn_result {
 sfRenderWindow *init_game_window(void);
 bool init_game(game_t *game);
 bool game_loop(game_t *game);
-void sprite_update(game_t *game);
+void sprites_update(game_t *game, float delta);
 void cleanup_game(game_t *game);
 bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
     int start_frame);

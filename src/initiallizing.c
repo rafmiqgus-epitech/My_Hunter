@@ -102,10 +102,12 @@ bool init_duck(game_t *game, duck_t *duck, sfVector2f *position,
         return false;
     sfSprite_setTexture(duck->sprite, game->assets.duck_texture, sfTrue);
     sfSprite_setScale(duck->sprite, (sfVector2f){2.0f, 2.0f});
+    sfSprite_setScale(duck->sprite, (sfVector2f){SPRITE_SCALE, SPRITE_SCALE});
     duck->current_frame = start_frame;
     duck->alive = true;
     duck->position = *position;
     duck->velocity = (sfVector2f){20.0f, 0.0f};
+    duck->anim_timer = 0.0f;
     sfSprite_setTextureRect(
         duck->sprite, game->assets.duck_frames[duck->current_frame]);
     sfSprite_setPosition(duck->sprite, duck->position);

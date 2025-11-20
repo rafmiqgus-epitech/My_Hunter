@@ -41,6 +41,7 @@ static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
     delta = dt->microseconds / 1000000.0f;
     sprite_update(game, delta);
     sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
+    sprites_update(game, delta);
     return true;
 }
 
