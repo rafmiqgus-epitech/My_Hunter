@@ -13,11 +13,11 @@
     #define BACKGROUND_H 216
     #define WINDOW_TITLE "My Hunter"
     #define FPS_LIMIT 60
-    #define SPRITE_W 64
-    #define SPRITE_H 64
+    #define SPRITE_W 32
+    #define SPRITE_H 32
     #define DUCK_FRAMES 8
     #define DUCK_QUANTITY_LIMIT 4
-    #define SPRITE_SCALE 2.0f
+    #define SPRITE_SCALE 4.0f
 
     #include <SFML/Graphics.h>
     #include <stdbool.h>
@@ -32,8 +32,10 @@ typedef struct duck {
     sfSprite *sprite;
     sfVector2f position;
     sfVector2f velocity;
+    sfVector2f acceleration;
     int current_frame;
     float anim_timer;
+    bool right_spawned;
     bool alive;
 } duck_t;
 

@@ -5,6 +5,8 @@
 ** functions necessary to initiallize game's structures
 */
 
+#include "../include/my_hunter.h"
+#include "../include/my.h"
 #include <SFML/Config.h>
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/RenderWindow.h>
@@ -14,7 +16,6 @@
 #include <SFML/Window.h>
 #include <SFML/Window/Window.h>
 #include <stddef.h>
-#include "../include/my_hunter.h"
 #include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
@@ -37,7 +38,7 @@ static bool init_assets(assets_t *assets)
 {
     assets->duck_texture = NULL;
     assets->duck_texture = sfTexture_createFromFile(
-        "assets/textures/duck_sprite_sheet.png", NULL);
+        "assets/textures/duck_sprite_sheet_32x.png", NULL);
     assets->background_texture = sfTexture_createFromFile(
         "assets/background2.png", NULL);
     if (assets->duck_texture == NULL || assets->background_texture == NULL) {
@@ -97,17 +98,33 @@ void cleanup_game(game_t *game)
         sfRenderWindow_destroy(game->window);
 }
 
-static sfVector2f get_rand_position(void)
+static sfVector2f get_rand_position(duck_t *duck)
 {
     const float scale = SPRITE_SCALE;
     const float duck_w = SPRITE_W * scale;
     const float duck_h = SPRITE_H * scale;
-    float max_y = WINDOW_H - duck_h;
+    float max_y = (WINDOW_H * 0.5) - duck_h;
     float y = 0.0f;
+    float x = duck->right_spawned ? WINDOW_W : -duck_w;
 
     if (max_y > 0.0f)
         y = ((float)rand() / (float)RAND_MAX) * max_y;
-    return (sfVector2f){-duck_w, y};
+    return (sfVector2f){x, y};
+}
+
+static void get_duck_curve_data(duck_t *duck)
+{
+    float flight_time = rand_float(1.2f, 1.8f);
+    float land_x = duck->right_spawned ?
+        rand_float(0.0f, WINDOW_W * 0.5f) :
+        rand_float(WINDOW_W * 0.5f, WINDOW_W);
+    float land_y = WINDOW_H - (SPRITE_H * SPRITE_SCALE);
+    float vel_x = (land_x - duck->position.x) / flight_time;
+
+    duck->velocity.x = vel_x;
+    duck->velocity.y =
+        (land_y - duck->position.y - 0.5f * duck->acceleration.y *
+        flight_time * flight_time) / flight_time;
 }
 
 bool init_duck(game_t *game, duck_t *duck, int start_frame)
@@ -121,8 +138,10 @@ bool init_duck(game_t *game, duck_t *duck, int start_frame)
     sfSprite_setScale(duck->sprite, (sfVector2f){SPRITE_SCALE, SPRITE_SCALE});
     duck->current_frame = start_frame;
     duck->alive = true;
-    duck->position = get_rand_position();
-    duck->velocity = (sfVector2f){200.0f, 0.0f};
+    duck->right_spawned = rand_bool();
+    duck->position = get_rand_position(duck);
+    duck->acceleration = (sfVector2f){0.0f, 1200.0f};
+    get_duck_curve_data(duck);
     duck->anim_timer = 0.0f;
     sfSprite_setTextureRect(
         duck->sprite, game->assets.duck_frames[duck->current_frame]);
