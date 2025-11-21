@@ -22,7 +22,7 @@ float rand_float(float min, float max)
     return min + ((float)rand() / (float)RAND_MAX) * range;
 }
 
-bool rand_bool()
+bool rand_bool(void)
 {
     return (rand() % 2) != 0;
 }

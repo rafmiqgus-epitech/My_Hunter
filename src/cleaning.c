@@ -11,8 +11,6 @@
 
 void cleanup_assets(assets_t *assets)
 {
-    if (assets == NULL)
-        return;
     if (assets->bg_sprite) {
         sfSprite_destroy(assets->bg_sprite);
         assets->bg_sprite = NULL;

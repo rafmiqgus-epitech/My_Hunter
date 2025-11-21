@@ -33,19 +33,26 @@ bool print_banner(void)
     return true;
 }
 
+static bool parse_argument(int argc, char **argv)
+{
+    if (argc > 2) {
+        print_error("You must provide maximum 1 argument. Exiting...");
+        return false;
+    }
+    if ((argc == 2 && my_strcmp(argv[1], "-h") != 0)) {
+        print_error("Please provide a valid argument [ -h ]. Exiting...");
+        return false;
+    }
+    return true;
+}
+
 int main(int argc, char **argv)
 {
     game_t game = {0};
     bool exit_code;
 
-    if (argc > 2) {
-        print_error("You must provide maximum 1 argument. Exiting...");
+    if (!parse_argument(argc, argv))
         return 84;
-    }
-    if ((argc == 2 && my_strcmp(argv[1], "-h") != 0)) {
-        print_error("Please provide a valid argument [ -h ]. Exiting...");
-        return 84;
-    }
     if ((argc == 2 && my_strcmp(argv[1], "-h") == 0)) {
         if (!print_banner())
             return 84;

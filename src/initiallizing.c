@@ -98,8 +98,6 @@ bool init_game(game_t *game)
 {
     duck_t empty = {0};
 
-    if (game == NULL)
-        return false;
     srand((unsigned)time(NULL));
     game->window = init_game_window(game);
     game->clock = sfClock_create();

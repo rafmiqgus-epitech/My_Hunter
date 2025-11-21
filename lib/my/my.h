@@ -98,6 +98,6 @@ int str_to_int(const char *str);
 char *load_file_in_mem(char const *filepath);
 int rand_int(int min, int max);
 float rand_float(float min, float max);
-bool rand_bool();
+bool rand_bool(void);
 
 #endif
