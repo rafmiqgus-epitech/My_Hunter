@@ -23,7 +23,7 @@ bool print_banner(void)
         return false;
     nread = fread(buf, 1, sizeof(buf), file);
     while (nread > 0) {
-        if (fwrite(buf, 1, nread, stdout) != nread) {
+        if (write(1, buf, nread) != (ssize_t)nread) {
             fclose(file);
             return false;
         }
