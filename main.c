@@ -12,6 +12,7 @@
 #include "include/my.h"
 #include <stdio.h>
 #include <stdbool.h>
+#include <unistd.h>
 
 bool print_banner(void)
 {
