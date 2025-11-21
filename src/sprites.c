@@ -6,8 +6,14 @@
 */
 
 #include "../include/my_hunter.h"
+#include <SFML/Audio/Sound.h>
+#include <SFML/Audio/SoundBuffer.h>
+#include <SFML/Graphics/Rect.h>
+#include <SFML/Graphics/RenderWindow.h>
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/System/Vector2.h>
+#include <SFML/Audio.h>
+#include <stdio.h>
 
 static int find_free_duck_slot(game_t *game)
 {
@@ -38,7 +44,7 @@ duck_spawn_result_t spawn_duck(game_t *game, int start_frame)
     return result;
 }
 
-static void animate_frame(duck_t *duck)
+static void animate_duck(duck_t *duck)
 {
     sfIntRect rect;
 
@@ -51,7 +57,6 @@ static void animate_frame(duck_t *duck)
     sfSprite_setTextureRect(duck->sprite, rect);
 }
 
-static bool out_of_bounds(duck_t *duck)
 static void animate_duck_hit(duck_t *duck, float animation_interval)
 {
     float duck_w;
@@ -74,12 +79,17 @@ static void animate_duck_hit(duck_t *duck, float animation_interval)
     sfSprite_setScale(duck->sprite, (sfVector2f){duck->scale, duck->scale});
 }
 
+static bool out_of_bounds(duck_t *duck, game_t *game)
+{
+    sfVector2u window_size = sfRenderWindow_getSize(game->window);
     const float w = SPRITE_W * SPRITE_SCALE;
     const float h = SPRITE_H * SPRITE_SCALE;
     float x = duck->position.x;
     float y = duck->position.y;
 
-    return (x > WINDOW_W + w || x < -w || y > WINDOW_H + h || y < -h);
+    return (x > window_size.x + w || x < -w || y > window_size.y + h || y < -h);
+}
+
 static void apply_duck_movement(duck_t *duck, float delta)
 {
     duck->velocity.x += duck->acceleration.x * delta;
@@ -93,7 +103,7 @@ static void duck_update(game_t *game, duck_t *duck, float delta)
 {
     float animation_interval = 0.08f;
 
-    if (!duck->alive || out_of_bounds(duck)) {
+    if (!duck->alive || out_of_bounds(duck, game)) {
         duck->alive = false;
         sfSprite_destroy(duck->sprite);
         duck->sprite = NULL;

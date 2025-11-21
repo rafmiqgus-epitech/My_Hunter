@@ -51,8 +51,10 @@ int main(int argc, char **argv)
             return 84;
         return 0;
     }
-    if (!init_game(&game))
+    if (!init_game(&game)) {
+        cleanup_game(&game);
         return 84;
+    }
     exit_code = game_loop(&game);
     cleanup_game(&game);
     if (!exit_code)

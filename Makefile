@@ -9,6 +9,7 @@ SRCS := main.c \
         $(SRCS_DIR)/initiallizing.c \
 		$(SRCS_DIR)/sprites.c \
 		$(SRCS_DIR)/game.c \
+		$(SRCS_DIR)/cleaning.c
 
 OBJS_DIR := obj
 OBJS := $(SRCS:%.c=$(OBJS_DIR)/%.o)

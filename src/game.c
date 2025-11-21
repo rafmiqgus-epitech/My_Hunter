@@ -9,6 +9,8 @@
 #include <SFML/Graphics/Sprite.h>
 #include <SFML/Graphics/Types.h>
 #include <SFML/System/Clock.h>
+#include <SFML/Window/Event.h>
+#include <SFML/Window/Window.h>
 #include <stdbool.h>
 #include <SFML/System/Vector2.h>
 #include "../include/my_hunter.h"
@@ -17,16 +19,12 @@
 
 static void handle_window_events(game_t *game)
 {
-    while (sfRenderWindow_pollEvent(game->window, &game->event)) {
-        if (game->event.type == sfEvtClosed ||
-            (game->event.type == sfEvtKeyPressed &&
-                game->event.key.code == sfKeyEscape))
-            game->running = false;
     if (game->event.type == sfEvtClosed ||
         (game->event.type == sfEvtKeyPressed &&
             game->event.key.code == sfKeyEscape))
         game->running = false;
 }
+
 static void handle_mouse_events(game_t *game)
 {
     float mouse_x;
@@ -39,28 +37,46 @@ static void handle_mouse_events(game_t *game)
     }
 }
 
-static bool initial_duck(game_t *game)
+static void handle_key_events(game_t *game)
 {
-    duck_spawn_result_t spawn = spawn_duck(game, 0);
+    if (game->event.type == sfEvtKeyPressed &&
+        game->event.key.code == sfKeyF11) {
+        game->fullscreen = !game->fullscreen;
+        sfRenderWindow_destroy(game->window);
+        game->window = init_game_window(game);
+        if (game->window == NULL) {
+            game->running = false;
+            return;
+        }
+        if (game->assets.bg_sprite)
+            sfSprite_destroy(game->assets.bg_sprite);
+        game->assets.bg_sprite = sfSprite_create();
+        if (game->assets.bg_sprite == NULL) {
+            game->running = false;
+            return;
+        }
+        init_bg_sprite(game->assets.bg_sprite,
+            game->assets.bg_texture, game->window);
+    }
+}
 
-    if (spawn.status == DUCK_SPAWN_ERROR)
-        return false;
-    return true;
 static void handle_events(game_t *game)
+{
     while (sfRenderWindow_pollEvent(game->window, &game->event)) {
         handle_window_events(game);
+        handle_key_events(game);
         handle_mouse_events(game);
     }
 }
 
-static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
+static bool game_update(game_t *game, sfTime *dt)
 {
     float delta;
 
     *dt = sfClock_restart(game->clock);
     delta = dt->microseconds / 1000000.0f;
     game->spawn_timer += delta;
-    sfRenderWindow_drawSprite(game->window, bg_sprite, NULL);
+    sfRenderWindow_drawSprite(game->window, game->assets.bg_sprite, NULL);
     if (game->spawn_timer >= 2.0f) {
         game->spawn_timer -= 2.0f;
         spawn_duck(game, rand_int(0, DUCK_FRAMES));
@@ -71,23 +87,19 @@ static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)
 
 bool game_loop(game_t *game)
 {
-    sfSprite *bg_sprite = sfSprite_create();
     sfTime dt;
 
-    init_bg_sprite(bg_sprite, game->assets.background_texture);
     if (game == NULL)
         return false;
-    if (!initial_duck(game))
-        return false;
     while (game->running) {
+        handle_events(game);
         handle_window_events(game);
         sfRenderWindow_clear(game->window, sfBlack);
-        if (!game_update(game, &dt, bg_sprite)) {
+        if (!game_update(game, &dt)) {
             game->running = false;
             return false;
         }
         sfRenderWindow_display(game->window);
     }
-    sfSprite_destroy(bg_sprite);
     return true;
 }
