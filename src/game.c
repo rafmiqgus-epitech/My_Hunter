@@ -91,7 +91,7 @@ bool game_loop(game_t *game)
 
     if (game == NULL)
         return false;
-    while (game->running) {
+    while (game->running && sfRenderWindow_isOpen(game->window)) {
         handle_events(game);
         handle_window_events(game);
         sfRenderWindow_clear(game->window, sfBlack);
@@ -101,5 +101,7 @@ bool game_loop(game_t *game)
         }
         sfRenderWindow_display(game->window);
     }
+    if (sfRenderWindow_isOpen(game->window))
+        sfRenderWindow_close(game->window);
     return true;
 }
