@@ -21,13 +21,14 @@ LIB := libmy.a
 LIB_DIR := lib
 LIB_SUB_DIR := $(LIB_DIR)/my
 
-all: $(LIB_SUB_DIR)/$(LIB) $(OBJS)
+all: $(OBJS)
+	$(MAKE) -C lib/my
 	$(CC) $(OBJS) $(CFLAGS) -o $(NAME) $(LDFLAGS)
 
 $(LIB_SUB_DIR)/$(LIB):
 	$(MAKE) -C $(LIB_SUB_DIR)
 
-$(OBJS_DIR)/%.o: %.c
+$(OBJS_DIR)/%.o: %.c $(LIB_SUB_DIR)/$(LIB)
 	@mkdir -p $(OBJS_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) -c $< -o $@ $(CFLAGS)
@@ -46,4 +47,5 @@ fclean: clean
 	rm -f $(NAME)
 	rm -rf $(TEST_DIR)/unit_tests*
 
-re: clean all
+re: fclean all
+	$(MAKE) re -C lib/my
