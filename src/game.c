@@ -22,6 +22,20 @@ static void handle_window_events(game_t *game)
             (game->event.type == sfEvtKeyPressed &&
                 game->event.key.code == sfKeyEscape))
             game->running = false;
+    if (game->event.type == sfEvtClosed ||
+        (game->event.type == sfEvtKeyPressed &&
+            game->event.key.code == sfKeyEscape))
+        game->running = false;
+}
+static void handle_mouse_events(game_t *game)
+{
+    float mouse_x;
+    float mouse_y;
+
+    if (game->event.type == sfEvtMouseButtonPressed) {
+        mouse_x = game->event.mouseButton.x;
+        mouse_y = game->event.mouseButton.y;
+        update_sprite_hit_state(game, mouse_x, mouse_y);
     }
 }
 
@@ -32,6 +46,11 @@ static bool initial_duck(game_t *game)
     if (spawn.status == DUCK_SPAWN_ERROR)
         return false;
     return true;
+static void handle_events(game_t *game)
+    while (sfRenderWindow_pollEvent(game->window, &game->event)) {
+        handle_window_events(game);
+        handle_mouse_events(game);
+    }
 }
 
 static bool game_update(game_t *game, sfTime *dt, sfSprite *bg_sprite)

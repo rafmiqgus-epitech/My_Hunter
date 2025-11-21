@@ -52,13 +52,41 @@ static void animate_frame(duck_t *duck)
 }
 
 static bool out_of_bounds(duck_t *duck)
+static void animate_duck_hit(duck_t *duck, float animation_interval)
 {
+    float duck_w;
+    float duck_h;
+
+    if (duck->anim_timer < animation_interval)
+        return;
+    if (duck->scale == 0.5f) {
+        duck->alive = false;
+        return;
+    }
+    duck->acceleration.x = 0.0f;
+    duck->acceleration.y = 0.0f;
+    duck->velocity = (sfVector2f){0.0f, 0.0f};
+    duck->scale /= 2;
+    duck_w = SPRITE_W / duck->scale;
+    duck_h = SPRITE_H / duck->scale;
+    duck->position.x += duck_w / 2;
+    duck->position.y -= duck_h / 2;
+    sfSprite_setScale(duck->sprite, (sfVector2f){duck->scale, duck->scale});
+}
+
     const float w = SPRITE_W * SPRITE_SCALE;
     const float h = SPRITE_H * SPRITE_SCALE;
     float x = duck->position.x;
     float y = duck->position.y;
 
     return (x > WINDOW_W + w || x < -w || y > WINDOW_H + h || y < -h);
+static void apply_duck_movement(duck_t *duck, float delta)
+{
+    duck->velocity.x += duck->acceleration.x * delta;
+    duck->velocity.y += duck->acceleration.y * delta;
+    duck->position.x += duck->velocity.x * delta;
+    duck->position.y += duck->velocity.y * delta;
+    sfSprite_setPosition(duck->sprite, duck->position);
 }
 
 static void duck_update(game_t *game, duck_t *duck, float delta)
@@ -72,15 +100,14 @@ static void duck_update(game_t *game, duck_t *duck, float delta)
         return;
     }
     duck->anim_timer += delta;
+    if (duck->hit) {
+        animate_duck_hit(duck, animation_interval);
+    }
     if (duck->anim_timer >= animation_interval) {
         duck->anim_timer -= animation_interval;
-        animate_frame(duck);
+        animate_duck(duck);
     }
-    duck->velocity.x += duck->acceleration.x * delta;
-    duck->velocity.y += duck->acceleration.y * delta;
-    duck->position.x += duck->velocity.x * delta;
-    duck->position.y += duck->velocity.y * delta;
-    sfSprite_setPosition(duck->sprite, duck->position);
+    apply_duck_movement(duck, delta);
     sfRenderWindow_drawSprite(game->window, duck->sprite, NULL);
 }
 
@@ -90,13 +117,24 @@ void sprites_update(game_t *game, float delta)
 
     for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
         duck = &game->ducks[i];
-        if (duck->alive && duck->sprite != NULL)
+        if (duck->sprite != NULL)
             duck_update(game, duck, delta);
     }
 }
 
-void init_bg_sprite(sfSprite *bg_sprite, sfTexture *bg_texture)
+void update_sprite_hit_state(game_t *game, float mouse_x, float mouse_y)
 {
-    sfSprite_setTexture(bg_sprite, bg_texture, sfTrue);
-    sfSprite_setScale(bg_sprite, (sfVector2f) {5.f, 5.f});
+    duck_t *duck;
+    sfFloatRect box;
+
+    for (size_t i = 0; i < DUCK_QUANTITY_LIMIT; i++) {
+        duck = &game->ducks[i];
+        if (!duck->alive)
+            continue;
+        box = sfSprite_getGlobalBounds(duck->sprite);
+        if (sfFloatRect_contains(&box, mouse_x, mouse_y)) {
+            sfSound_play(game->assets.duck_hit_sound);
+            duck->hit = true;
+        }
+    }
 }

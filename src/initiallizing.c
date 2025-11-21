@@ -7,6 +7,8 @@
 
 #include "../include/my_hunter.h"
 #include "../include/my.h"
+#include <SFML/Audio/Sound.h>
+#include <SFML/Audio/SoundBuffer.h>
 #include <SFML/Config.h>
 #include <SFML/Graphics.h>
 #include <SFML/Graphics/RenderWindow.h>
@@ -15,6 +17,7 @@
 #include <SFML/System/Vector2.h>
 #include <SFML/Window.h>
 #include <SFML/Window/Window.h>
+#include <SFML/Audio.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <time.h>
@@ -34,10 +37,23 @@ sfRenderWindow *init_game_window(void)
     return window;
 }
 
-static bool init_assets(assets_t *assets)
+static bool load_sounds(assets_t *assets)
 {
     assets->duck_texture = NULL;
     assets->duck_texture = sfTexture_createFromFile(
+    assets->sound_buf = sfSoundBuffer_createFromFile(
+        "assets/sounds/duck-toy-sound.wav");
+    if (!assets->sound_buf) {
+        return false;
+    }
+    assets->duck_hit_sound = sfSound_create();
+    if (!assets->duck_hit_sound) {
+        sfSoundBuffer_destroy(assets->sound_buf);
+        return false;
+    }
+    sfSound_setBuffer(assets->duck_hit_sound, assets->sound_buf);
+    return true;
+}
         "assets/textures/duck_sprite_sheet_32x.png", NULL);
     assets->background_texture = sfTexture_createFromFile(
         "assets/background2.png", NULL);
@@ -46,6 +62,7 @@ static bool init_assets(assets_t *assets)
             sfTexture_destroy(assets->duck_texture);
         if (assets->background_texture)
             sfTexture_destroy(assets->background_texture);
+    if (!load_sounds(&game->assets))
         return false;
     }
     for (int i = 0; i < DUCK_FRAMES; i++) {

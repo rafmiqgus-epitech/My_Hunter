@@ -1,7 +1,7 @@
 NAME := my_hunter
 CC = epiclang
-CFLAGS = -I./include -Wall -Wextra -Werror $(shell pkg-config --cflags csfml-graphics csfml-window csfml-system)
-LDFLAGS = -L./lib -lmy -Wall -Wextra -Werror $(shell pkg-config --libs csfml-graphics csfml-window csfml-system)
+CFLAGS = -I./include -Wall -Wextra -Werror $(shell pkg-config --cflags csfml-graphics csfml-window csfml-system csfml-audio)
+LDFLAGS = -L./lib -lmy -Wall -Wextra -Werror $(shell pkg-config --libs csfml-graphics csfml-window csfml-system csfml-audio)
 TEST_FLAGS = -lcriterion --coverage -o unit_tests
 
 SRCS_DIR := src
